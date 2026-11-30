@@ -495,6 +495,15 @@ class Dps implements DpsInterface
             }
         }
 
+        if (isset($this->std->infdps->inddest)){
+            $this->dom->addChild(
+                $infdps_inner,
+                'indDest',
+                $this->std->infdps->inddest,
+                true
+            );
+        }
+
         //TODO Fazer grupo interm
         //if (isset($this->std->interm)) {
         //    $interm_inner = $this->dom->createElement('interm');
@@ -586,11 +595,21 @@ class Dps implements DpsInterface
                 $this->std->infdps->serv->comext->tpmoeda
             );
 
-            $this->dom->addChild(
-                $comext_inner,
-                'vServMoeda',
-                $this->std->infdps->serv->comext->vservmoeda
-            );
+            if (isset($this->std->infdps->serv->comext->nfatura)) {
+                $this->dom->addChild(
+                    $comext_inner,
+                    'nFatura',
+                    $this->std->infdps->serv->comext->nfatura
+                );
+            }
+
+            if (isset($this->std->infdps->serv->comext->vfatura)) {
+                $this->dom->addChild(
+                    $comext_inner,
+                    'vFatura',
+                    $this->std->infdps->serv->comext->vfatura
+                );
+            }
 
             $this->dom->addChild(
                 $comext_inner,
@@ -610,28 +629,35 @@ class Dps implements DpsInterface
                 $this->std->infdps->serv->comext->movtempbens
             );
 
-            if (isset($this->std->infdps->serv->comext->ndi)) {
+            if (isset($this->std->infdps->serv->comext->nduimp)) {
                 $this->dom->addChild(
                     $comext_inner,
-                    'nDI',
-                    $this->std->infdps->serv->comext->ndi
+                    'nDUIMP',
+                    $this->std->infdps->serv->comext->nduimp
                 );
             }
 
-            if (isset($this->std->infdps->serv->comext->nre)) {
+            if (isset($this->std->infdps->serv->comext->ndue)) {
                 $this->dom->addChild(
                     $comext_inner,
-                    'nRE',
-                    $this->std->infdps->serv->comext->nre
+                    'nDUE',
+                    $this->std->infdps->serv->comext->ndue
                 );
             }
-
 
             $this->dom->addChild(
                 $comext_inner,
                 'mdic',
                 $this->std->infdps->serv->comext->mdic
             );
+
+            if (isset($this->std->infdps->serv->comext->ncontcambio)) {
+                $this->dom->addChild(
+                    $comext_inner,
+                    'nContCambio',
+                    $this->std->infdps->serv->comext->ncontcambio
+                );
+            }
 
         }
 
@@ -1210,14 +1236,6 @@ class Dps implements DpsInterface
                    $this->std->infdps->ibscbs->indDoacao
                );
            }
-           if (isset($this->std->infdps->ibscbs->inddest)){
-               $this->dom->addChild(
-                   $ibscbs_inner,
-                   'indDest',
-                   $this->std->infdps->ibscbs->inddest,
-                   true
-               );
-           }
            if (isset($this->std->infdps->ibscbs->dest)) {
                $ibscbs_dest_inner = $this->dom->createElement('dest');
                $ibscbs_inner->appendChild($ibscbs_dest_inner);
@@ -1370,95 +1388,94 @@ class Dps implements DpsInterface
            }
 
            //Grupo de informações de operações relacionadas a bens imóveis, exceto obras.
-           if (isset($this->std->infdps->ibscbs->imovel->ccib)) {
+           if (isset($this->std->infdps->ibscbs->imovel)) {
                $ibscbs_imovel_inner = $this->dom->createElement('imovel');
                $ibscbs_inner->appendChild($ibscbs_imovel_inner);
-               if (isset($this->std->infdps->ibscbs->imovel->inscimobfisc)) {
+
+               if (isset($this->std->infdps->ibscbs->imovel->cmun)) {
                    $this->dom->addChild(
                        $ibscbs_imovel_inner,
-                       'inscImobFisc',
-                       $this->std->infdps->ibscbs->imovel->inscimobfisc,
+                       'cMun',
+                       $this->std->infdps->ibscbs->imovel->cmun,
                        true
                    );
                }
-               if (isset($this->std->infdps->ibscbs->imovel->ccib)) {
-                   $this->dom->addChild(
-                       $ibscbs_imovel_inner,
-                       'cCIB',
-                       $this->std->infdps->ibscbs->imovel->ccib,
-                       true
-                   );
-               }
-               if (isset($this->std->infdps->ibscbs->imovel->end->xlgr)) { // campo xlgr é obrigatório para o grupo end, então verificamos ele para criar o grupo
-                   $ibscbs_imovel_end_inner = $this->dom->createElement('end');
-                   $ibscbs_imovel_inner->appendChild($ibscbs_imovel_end_inner);
-                   if (isset($this->std->infdps->ibscbs->imovel->end->cep)) {
-                       $this->dom->addChild(
-                           $ibscbs_imovel_end_inner,
-                           'CEP',
-                           $this->std->infdps->ibscbs->imovel->end->cep,
-                           true
-                       );
+
+               if (isset($this->std->infdps->ibscbs->imovel->glocacao)) {
+                   $ibscbs_glocacao_inner = $this->dom->createElement('gLocacao');
+                   $ibscbs_imovel_inner->appendChild($ibscbs_glocacao_inner);
+                   $glocacao = $this->propertiesToLower($this->std->infdps->ibscbs->imovel->glocacao);
+
+                   if (isset($glocacao->pcopropriedade)) {
+                       $this->dom->addChild($ibscbs_glocacao_inner, 'pCopropriedade', $glocacao->pcopropriedade, true);
                    }
-                    if (isset($this->std->infdps->ibscbs->imovel->end->endext->cendpost)) { // campo cEndPost é obrigatório para o grupo endExt, então verificamos ele para criar o grupo
-                        $ibscbs_imovel_endext_inner = $this->dom->createElement('endExt');
-                        $ibscbs_imovel_end_inner->appendChild($ibscbs_imovel_endext_inner);
-                        if (isset($this->std->infdps->ibscbs->imovel->end->endext->cendpost)) {
-                            $this->dom->addChild(
-                                $ibscbs_imovel_endext_inner,
-                                'cEndPost',
-                                $this->std->infdps->ibscbs->imovel->end->endext->cendpost,
-                                true
-                            );
-                        }
-                        if (isset($this->std->infdps->ibscbs->imovel->end->endext->xcidade)) {
-                            $this->dom->addChild(
-                                $ibscbs_imovel_endext_inner,
-                                'xCidade',
-                                $this->std->infdps->ibscbs->imovel->end->endext->xcidade,
-                                true
-                            );
-                        }
-                        if (isset($this->std->infdps->ibscbs->imovel->end->endext->xestprovreg)) {
-                            $this->dom->addChild(
-                                $ibscbs_imovel_endext_inner,
-                                'xEstProvReg',
-                                $this->std->infdps->ibscbs->imovel->end->endext->xestprovreg,
-                                true
-                            );
-                        }
-                    }
-                    if (isset($this->std->infdps->ibscbs->imovel->end->xlgr)) {
-                        $this->dom->addChild(
-                            $ibscbs_imovel_end_inner,
-                            'xLgr',
-                            $this->std->infdps->ibscbs->imovel->end->xlgr,
-                            true
-                        );
-                    }
-                    if (isset($this->std->infdps->ibscbs->imovel->end->nro)) {
-                        $this->dom->addChild(
-                            $ibscbs_imovel_end_inner,
-                            'nro',
-                            $this->std->infdps->ibscbs->imovel->end->nro,
-                            true
-                        );
-                    }
-                    if (isset($this->std->infdps->ibscbs->imovel->end->xcpl)) {
-                        $this->dom->addChild(
-                            $ibscbs_imovel_end_inner,
-                            'xCpl',
-                            $this->std->infdps->ibscbs->imovel->end->xcpl,
-                        );
-                    }
-                    if (isset($this->std->infdps->ibscbs->imovel->end->xbairro)) {
-                        $this->dom->addChild(
-                            $ibscbs_imovel_end_inner,
-                            'xBairro',
-                            $this->std->infdps->ibscbs->imovel->end->xbairro,
-                            true
-                        );
-                    }
+                   if (isset($glocacao->vtotoper)) {
+                       $this->dom->addChild($ibscbs_glocacao_inner, 'vTotOper', $glocacao->vtotoper, true);
+                   }
+                   if (isset($glocacao->vdescincondtot)) {
+                       $this->dom->addChild($ibscbs_glocacao_inner, 'vDescIncondTot', $glocacao->vdescincondtot);
+                   }
+                   if (isset($glocacao->vdesccondtot)) {
+                       $this->dom->addChild($ibscbs_glocacao_inner, 'vDescCondTot', $glocacao->vdesccondtot);
+                   }
+                   if (isset($glocacao->dvencorig)) {
+                       $this->dom->addChild($ibscbs_glocacao_inner, 'dVencOrig', $glocacao->dvencorig, true);
+                   }
+               }
+
+               if (isset($this->std->infdps->ibscbs->imovel->gunidimob)) {
+                   foreach ($this->std->infdps->ibscbs->imovel->gunidimob as $gunidimob) {
+                       $gunidimob = $this->propertiesToLower($gunidimob);
+                       $ibscbs_gunidimob_inner = $this->dom->createElement('gUnidImob');
+                       $ibscbs_imovel_inner->appendChild($ibscbs_gunidimob_inner);
+
+                       if (isset($gunidimob->inscimobfisc)) {
+                           $this->dom->addChild($ibscbs_gunidimob_inner, 'inscImobFisc', $gunidimob->inscimobfisc);
+                       }
+                       if (isset($gunidimob->ccib)) {
+                           $this->dom->addChild($ibscbs_gunidimob_inner, 'cCIB', $gunidimob->ccib);
+                       }
+
+                       if (isset($gunidimob->end)) {
+                           $end = $this->propertiesToLower($gunidimob->end);
+                           $ibscbs_gunidimob_end_inner = $this->dom->createElement('end');
+                           $ibscbs_gunidimob_inner->appendChild($ibscbs_gunidimob_end_inner);
+
+                           if (isset($end->cep)) {
+                               $this->dom->addChild($ibscbs_gunidimob_end_inner, 'CEP', $end->cep);
+                           }
+                           if (isset($end->xlgr)) {
+                               $this->dom->addChild($ibscbs_gunidimob_end_inner, 'xLgr', $end->xlgr);
+                           }
+                           if (isset($end->nro)) {
+                               $this->dom->addChild($ibscbs_gunidimob_end_inner, 'nro', $end->nro);
+                           }
+                           if (isset($end->xcpl)) {
+                               $this->dom->addChild($ibscbs_gunidimob_end_inner, 'xCpl', $end->xcpl);
+                           }
+                           if (isset($end->xbairro)) {
+                               $this->dom->addChild($ibscbs_gunidimob_end_inner, 'xBairro', $end->xbairro);
+                           }
+                       }
+
+                       if (isset($gunidimob->gajustebclocimoveis)) {
+                           foreach ($gunidimob->gajustebclocimoveis as $ajuste) {
+                               $ajuste = $this->propertiesToLower($ajuste);
+                               $ibscbs_gajuste_inner = $this->dom->createElement('gAjusteBCLocImoveis');
+                               $ibscbs_gunidimob_inner->appendChild($ibscbs_gajuste_inner);
+
+                               if (isset($ajuste->tpajustebclocimoveis)) {
+                                   $this->dom->addChild($ibscbs_gajuste_inner, 'tpAjusteBCLocImoveis', $ajuste->tpajustebclocimoveis, true);
+                               }
+                               if (isset($ajuste->xtpajustebclocimoveis)) {
+                                   $this->dom->addChild($ibscbs_gajuste_inner, 'xTpAjusteBCLocImoveis', $ajuste->xtpajustebclocimoveis);
+                               }
+                               if (isset($ajuste->vajustebclocimoveis)) {
+                                   $this->dom->addChild($ibscbs_gajuste_inner, 'vAjusteBCLocImoveis', $ajuste->vajustebclocimoveis, true);
+                               }
+                           }
+                       }
+                   }
                }
            }
 
