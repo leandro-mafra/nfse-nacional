@@ -13,9 +13,9 @@ class RestCurl extends RestBase
 {
     const DEFAULT_URLS = [
         "sefin_homologacao" => "https://sefin.producaorestrita.nfse.gov.br/SefinNacional",
-        "sefin_producao" => "https://sefin.nfse.gov.br/sefinnacional",
+        "sefin_producao" => "https://sefin.nfse.gov.br/v2",
         "adn_homologacao" => "https://adn.producaorestrita.nfse.gov.br",
-        "adn_producao" => "https://adn.nfse.gov.br",
+        "adn_producao" => "https://adn.nfse.gov.br/v2",
         "nfse_homologacao" => "https://www.producaorestrita.nfse.gov.br/EmissorNacional",
         "nfse_producao" => "https://www.nfse.gov.br/EmissorNacional"
     ];
